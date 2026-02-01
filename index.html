@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El mercado en acción</title>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #0f0e17;
+    --bg-card: #1a1a2e;
+    --bg-card2: #16213e;
+    --accent-gold: #f5c542;
+    --accent-green: #4ecca3;
+    --accent-red: #e94560;
+    --accent-blue: #00b4d8;
+    --text-main: #eaeaea;
+    --text-sub: #a8a8b3;
+    --shadow-glow: rgba(245,197,66,0.25);
+  }
+
+  * {
+    margin: 0; padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg-deep);
+    color: var(--text-main);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow-x: hidden;
+  }
+
+  /* ── Fondo animado ── */
+  .bg-shapes {
+    position: fixed; inset: 0;
+    pointer-events: none; z-index: 0;
+    overflow: hidden;
+  }
+  .bg-shapes span {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.15;
+    animation: float 8s ease-in-out infinite alternate;
+  }
+  .bg-shapes span:nth-child(1) { width:400px; height:400px; background:var(--accent-gold); top:-100px; left:-100px; animation-delay:0s; }
+  .bg-shapes span:nth-child(2) { width:350px; height:350px; background:var(--accent-green); bottom:-80px; right:-80px; animation-delay:2s; }
+  .bg-shapes span:nth-child(3) { width:250px; height:250px; background:var(--accent-blue); top:50%; left:60%; animation-delay:4s; }
+
+  @keyframes float {
+    to { transform: translate(40px, 30px) scale(1.1); }
+  }
+
+  /* ── Contenedor principal ── */
+  .game-wrapper {
+    position: relative; z-index: 1;
+    width: 100%; max-width: 680px;
+  }
+
+  /* ── Header ── */
+  .header {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+  .header h1 {
+    font-family: 'Bangers', cursive;
+    font-size: 2.8rem;
+    letter-spacing: 2px;
+    color: var(--accent-gold);
+    text-shadow: 0 0 20px var(--shadow-glow);
+    animation: titlePulse 3s ease-in-out infinite alternate;
+  }
+  @keyframes titlePulse {
+    to { text-shadow: 0 0 40px var(--shadow-glow), 0 0 60px rgba(245,197,66,0.1); }
+  }
+  .header p {
+    color: var(--text-sub);
+    font-size: 0.95rem;
+    margin-top: 6px;
+  }
+
+  /* ── Barra de progreso ── */
+  .progress-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+  .progress-label {
+    font-size: 0.82rem;
+    color: var(--text-sub);
+    white-space: nowrap;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .progress-track {
+    flex: 1;
+    height: 10px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent-green), var(--accent-gold));
+    border-radius: 10px;
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+  }
+  .progress-count {
+    font-size: 0.82rem;
+    color: var(--accent-gold);
+    font-weight: 800;
+    min-width: 42px;
+    text-align: right;
+  }
+
+  /* ── Card de pregunta ── */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 22px;
+    padding: 36px 32px 28px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+    animation: cardIn 0.4s cubic-bezier(0.4,0,0.2,1);
+  }
+  @keyframes cardIn {
+    from { opacity:0; transform: translateY(18px) scale(0.97); }
+    to   { opacity:1; transform: translateY(0) scale(1); }
+  }
+
+  /* ── Número de pregunta badge ── */
+  .q-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--accent-gold), #e6a817);
+    color: #0f0e17;
+    font-weight: 800;
+    font-size: 0.75rem;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+  }
+
+  /* ── Texto de pregunta ── */
+  .q-text {
+    font-size: 1.18rem;
+    font-weight: 700;
+    line-height: 1.55;
+    color: var(--text-main);
+    margin-bottom: 24px;
+  }
+
+  /* ── Opciones ── */
+  .options { display: flex; flex-direction: column; gap: 10px; }
+
+  .option-btn {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 14px;
+    padding: 14px 18px;
+    cursor: pointer;
+    transition: all 0.22s ease;
+    color: var(--text-main);
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.97rem;
+    font-weight: 600;
+    text-align: left;
+    width: 100%;
+  }
+  .option-btn:hover {
+    background: rgba(255,255,255,0.09);
+    border-color: var(--accent-gold);
+    transform: translateX(5px);
+    box-shadow: 0 0 16px rgba(245,197,66,0.12);
+  }
+  .option-btn .letter {
+    min-width: 32px; height: 32px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    display: flex; align-items:center; justify-content:center;
+    font-weight: 800; font-size: 0.82rem;
+    color: var(--text-sub);
+    transition: all 0.22s ease;
+  }
+  .option-btn:hover .letter {
+    background: var(--accent-gold);
+    color: #0f0e17;
+    border-color: var(--accent-gold);
+  }
+
+  /* ── Estados: correcto / incorrecto ── */
+  .option-btn.correct {
+    background: rgba(78,204,163,0.12);
+    border-color: var(--accent-green);
+    pointer-events: none;
+  }
+  .option-btn.correct .letter {
+    background: var(--accent-green);
+    color: #0f0e17;
+    border-color: var(--accent-green);
+  }
+  .option-btn.wrong {
+    background: rgba(233,69,96,0.1);
+    border-color: var(--accent-red);
+    pointer-events: none;
+  }
+  .option-btn.wrong .letter {
+    background: var(--accent-red);
+    color: #fff;
+    border-color: var(--accent-red);
+  }
+  .option-btn.disabled { pointer-events: none; opacity: 0.45; }
+
+  /* ── Feedback ── */
+  .feedback {
+    margin-top: 20px;
+    padding: 16px 18px;
+    border-radius: 14px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.5;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    animation: fadeSlideIn 0.35s ease;
+  }
+  @keyframes fadeSlideIn {
+    from { opacity:0; transform: translateY(8px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+  .feedback.correct-fb {
+    background: rgba(78,204,163,0.1);
+    border: 1px solid rgba(78,204,163,0.25);
+    color: var(--accent-green);
+  }
+  .feedback.wrong-fb {
+    background: rgba(233,69,96,0.1);
+    border: 1px solid rgba(233,69,96,0.25);
+    color: #f0a0b0;
+  }
+  .feedback .fb-icon { font-size: 1.3rem; flex-shrink: 0; }
+
+  /* ── Botón siguiente ── */
+  .btn-next {
+    display: block;
+    width: 100%;
+    margin-top: 22px;
+    padding: 14px;
+    background: linear-gradient(135deg, var(--accent-gold), #e6a817);
+    color: #0f0e17;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 1rem;
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 18px rgba(245,197,66,0.3);
+  }
+  .btn-next:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 28px rgba(245,197,66,0.45);
+  }
+  .btn-next:active { transform: translateY(0); }
+
+  /* ── Pantalla final ── */
+  .end-screen { text-align: center; }
+  .end-icon {
+    font-size: 5rem;
+    margin-bottom: 12px;
+    animation: bounce 0.6s cubic-bezier(0.4,0,0.2,1);
+  }
+  @keyframes bounce {
+    0%  { transform: scale(0); }
+    60% { transform: scale(1.3); }
+    100%{ transform: scale(1); }
+  }
+  .end-screen h2 {
+    font-family: 'Bangers', cursive;
+    font-size: 2.2rem;
+    color: var(--accent-gold);
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+  .end-screen .score-big {
+    font-size: 3.6rem;
+    font-weight: 800;
+    color: var(--text-main);
+    margin: 12px 0;
+  }
+  .end-screen .score-big span { color: var(--accent-gold); }
+  .end-screen .end-msg {
+    color: var(--text-sub);
+    font-size: 0.95rem;
+    max-width: 420px;
+    margin: 0 auto 24px;
+    line-height: 1.5;
+  }
+  .btn-restart {
+    display: inline-block;
+    padding: 13px 38px;
+    background: linear-gradient(135deg, var(--accent-green), #3ab88a);
+    color: #0f0e17;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 1rem;
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+    box-shadow: 0 4px 18px rgba(78,204,163,0.3);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .btn-restart:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 28px rgba(78,204,163,0.45);
+  }
+
+  /* ── Contador puntos flotante ── */
+  .score-float {
+    position: fixed;
+    top: 22px; right: 28px;
+    z-index: 10;
+    background: var(--bg-card);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    padding: 8px 18px;
+    font-weight: 800;
+    font-size: 0.88rem;
+    color: var(--accent-gold);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.35);
+    display: flex; align-items: center; gap: 7px;
+  }
+  .score-float .star { font-size: 1rem; }
+
+  /* ── Confetti partículas ── */
+  .confetti-container {
+    position: fixed; inset: 0;
+    pointer-events: none; z-index: 5;
+    overflow: hidden;
+  }
+  .confetti-piece {
+    position: absolute;
+    width: 10px; height: 10px;
+    top: -20px;
+    border-radius: 2px;
+    animation: confettiFall 2.2s ease-in forwards;
+  }
+  @keyframes confettiFall {
+    0%   { transform: translateY(0) rotate(0deg); opacity:1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity:0; }
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 520px) {
+    .header h1 { font-size: 2rem; }
+    .card { padding: 26px 20px 22px; border-radius: 18px; }
+    .q-text { font-size: 1.05rem; }
+    .option-btn { padding: 12px 14px; font-size: 0.9rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Fondo decorativo -->
+<div class="bg-shapes">
+  <span></span><span></span><span></span>
+</div>
+
+<!-- Puntuación flotante -->
+<div class="score-float">
+  <span class="star">⭐</span>
+  <span id="scoreFloat">0 / 10</span>
+</div>
+
+<!-- Confetti -->
+<div class="confetti-container" id="confetti"></div>
+
+<!-- Juego -->
+<div class="game-wrapper">
+  <div class="header">
+    <h1>🎮 El mercado en acción</h1>
+    <p>Demuestra lo que sabes sobre oferta y demanda</p>
+  </div>
+
+  <!-- Barra progreso -->
+  <div class="progress-row">
+    <span class="progress-label">Progreso</span>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <span class="progress-count" id="progressCount">0 / 10</span>
+  </div>
+
+  <!-- Contenido dinámico -->
+  <div class="card" id="gameCard"></div>
+</div>
+
+<script>
+const questions = [
+  {
+    q: "Si aumenta la renta de los consumidores y las zapatillas son un bien normal, ¿qué ocurre?",
+    options: ["Aumenta la demanda de zapatillas","Disminuye la demanda de zapatillas","Aumenta la oferta de zapatillas"],
+    correct: 0,
+    feedback: "Al aumentar la renta, los bienes normales ven aumentar su demanda."
+  },
+  {
+    q: "Si baja el precio de la mantequilla (bien sustitutivo de la margarina), ¿qué pasa con la demanda de margarina?",
+    options: ["Aumenta","Disminuye","No cambia"],
+    correct: 1,
+    feedback: "Cuando baja el precio de un sustitutivo, la demanda del otro bien disminuye."
+  },
+  {
+    q: "Una mejora tecnológica permite fabricar zapatillas más baratas. ¿Qué ocurre?",
+    options: ["Disminuye la oferta","Aumenta la oferta","Disminuye la demanda"],
+    correct: 1,
+    feedback: "La mejora tecnológica reduce costes y desplaza la oferta a la derecha."
+  },
+  {
+    q: "Si el precio de las zapatillas sube, ¿qué ocurre con la cantidad demandada?",
+    options: ["Aumenta","Disminuye","No cambia"],
+    correct: 1,
+    feedback: "Existe una relación inversa entre precio y cantidad demandada."
+  },
+  {
+    q: "Un aumento del precio de los combustibles, ¿cómo afecta a la demanda de automóviles?",
+    options: ["Aumenta","Disminuye","No se ve afectada"],
+    correct: 1,
+    feedback: "Los automóviles y los combustibles son bienes complementarios. Si sube el precio de uno, disminuye la demanda del otro."
+  },
+  {
+    q: "Si aumenta la demanda de zapatillas y la oferta no cambia, ¿qué pasa con el precio de equilibrio?",
+    options: ["Baja","Sube","Permanece igual"],
+    correct: 1,
+    feedback: "Un aumento de la demanda provoca un aumento del precio de equilibrio."
+  },
+  {
+    q: "Si aumenta la oferta de automóviles y la demanda se mantiene constante, ¿qué ocurre con la cantidad de equilibrio?",
+    options: ["Disminuye","Aumenta","No cambia"],
+    correct: 1,
+    feedback: "Un aumento de la oferta incrementa la cantidad intercambiada."
+  },
+  {
+    q: "Una moda hace que las zapatillas sean más deseadas. ¿Qué variable actúa aquí?",
+    options: ["Tecnología","Preferencias","Costes de producción"],
+    correct: 1,
+    feedback: "Las preferencias influyen directamente en la demanda."
+  },
+  {
+    q: "Si disminuyen la oferta y la demanda de zapatillas al mismo tiempo, ¿qué ocurre con el precio de equilibrio?",
+    options: ["Sube seguro","Baja seguro","Es indeterminado"],
+    correct: 2,
+    feedback: "El efecto sobre el precio depende de qué desplazamiento sea mayor."
+  },
+  {
+    q: "Un impuesto sobre los productores de zapatillas provoca:",
+    options: ["Aumento de la oferta","Disminución de la oferta","Aumento de la demanda"],
+    correct: 1,
+    feedback: "Los impuestos aumentan los costes y reducen la oferta."
+  }
+];
+
+let score = 0;
+let current = 0;
+const letters = ['A','B','C'];
+
+function updateProgress() {
+  const pct = (current / questions.length) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressCount').textContent = current + ' / ' + questions.length;
+}
+
+function updateScoreFloat() {
+  document.getElementById('scoreFloat').textContent = score + ' / ' + questions.length;
+}
+
+function showQuestion() {
+  const q = questions[current];
+  let html = `<div class="q-badge">Pregunta ${current + 1} de ${questions.length}</div>`;
+  html += `<p class="q-text">${q.q}</p>`;
+  html += `<div class="options">`;
+  q.options.forEach((opt, i) => {
+    html += `<button class="option-btn" id="opt${i}" onclick="answer(${i})">
+               <span class="letter">${letters[i]}</span>
+               <span>${opt}</span>
+             </button>`;
+  });
+  html += `</div>`;
+
+  document.getElementById('gameCard').innerHTML = html;
+  document.getElementById('gameCard').style.animation = 'none';
+  void document.getElementById('gameCard').offsetWidth;
+  document.getElementById('gameCard').style.animation = 'cardIn 0.4s cubic-bezier(0.4,0,0.2,1)';
+  updateProgress();
+}
+
+function answer(choice) {
+  const q = questions[current];
+  const isCorrect = (choice === q.correct);
+
+  // Colorear opciones
+  document.querySelectorAll('.option-btn').forEach((btn, i) => {
+    btn.classList.add('disabled');
+    if (i === q.correct) btn.classList.add('correct');
+  });
+  if (!isCorrect) {
+    document.getElementById('opt' + choice).classList.remove('disabled');
+    document.getElementById('opt' + choice).classList.add('wrong');
+  }
+
+  if (isCorrect) {
+    score++;
+    updateScoreFloat();
+    launchConfetti();
+  }
+
+  // Feedback
+  const fbClass = isCorrect ? 'correct-fb' : 'wrong-fb';
+  const fbIcon = isCorrect ? '✅' : '❌';
+  let html = `<div class="feedback ${fbClass}">
+                <span class="fb-icon">${fbIcon}</span>
+                <span>${q.feedback}</span>
+              </div>`;
+
+  // Botón siguiente o fin
+  current++;
+  if (current < questions.length) {
+    html += `<button class="btn-next" onclick="showQuestion()">Siguiente pregunta →</button>`;
+  } else {
+    html += `<button class="btn-next" onclick="showEndScreen()">Ver resultado final</button>`;
+  }
+
+  // Añadir al card
+  document.getElementById('gameCard').insertAdjacentHTML('beforeend', html);
+}
+
+function showEndScreen() {
+  const pct = Math.round((score / questions.length) * 100);
+  let icon = '🏆', msg = '';
+  if (pct === 100) { icon = '🏆'; msg = '¡Perfecto! Dominas la economía básica como un profesional.'; }
+  else if (pct >= 70) { icon = '🌟'; msg = 'Muy buen trabajo. Solo te falta pulir algunos conceptos.'; }
+  else if (pct >= 40) { icon = '📚'; msg = 'Vas por buen camino. Repasa los conceptos de oferta y demanda y vuelve a intentarlo.'; }
+  else { icon = '💪'; msg = 'No te desanimes. Revisa los contenidos y vuelve a jugar, ¡seguro que la próxima mejoras mucho!'; }
+
+  document.getElementById('gameCard').innerHTML = `
+    <div class="end-screen">
+      <div class="end-icon">${icon}</div>
+      <h2>¡Juego terminado!</h2>
+      <div class="score-big"><span>${score}</span> / ${questions.length}</div>
+      <p class="end-msg">${msg}</p>
+      <button class="btn-restart" onclick="restart()">Volver a jugar</button>
+    </div>`;
+  document.getElementById('progressFill').style.width = '100%';
+  document.getElementById('progressCount').textContent = questions.length + ' / ' + questions.length;
+
+  if (pct === 100) launchConfetti(50);
+}
+
+function restart() {
+  score = 0; current = 0;
+  updateScoreFloat();
+  showQuestion();
+}
+
+/* ── Confetti ── */
+function launchConfetti(count = 18) {
+  const container = document.getElementById('confetti');
+  const colors = ['#f5c542','#4ecca3','#e94560','#00b4d8','#fff','#a78bfa'];
+  for (let i = 0; i < count; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left = Math.random() * 100 + 'vw';
+    piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+    piece.style.animationDelay = Math.random() * 0.4 + 's';
+    piece.style.width = (6 + Math.random() * 8) + 'px';
+    piece.style.height = piece.style.width;
+    piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    container.appendChild(piece);
+    setTimeout(() => piece.remove(), 2800);
+  }
+}
+
+// Inicio
+showQuestion();
+</script>
+</body>
+</html>
